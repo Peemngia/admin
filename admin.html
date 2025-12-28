@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ADMIN</title>
+<style>
+body{background:#000;color:#0f0;text-align:center}
+.room{border:1px solid #0f0;margin:5px;padding:5px}
+</style>
+</head>
+<body>
+
+<h1>🛠 ADMIN PANEL</h1>
+<input id="pass" placeholder="รหัสแอดมิน">
+<button onclick="login()">เข้า</button>
+
+<div id="panel" style="display:none">
+  <button onclick="resetServer()">รีเซ็ตเซิร์ฟ</button>
+  <div id="rooms"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, onValue, remove } 
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDRlB6q1NJeSnO4JsLQcUHr28XGKo573sk",
+  authDomain: "peem-dc962.firebaseapp.com",
+  databaseURL: "https://peem-dc962-default-rtdb.firebaseio.com",
+  projectId: "peem-dc962",
+  storageBucket: "peem-dc962.firebasestorage.app",
+  messagingSenderId: "1021248731842",
+  appId: "1:1021248731842:web:0e8b4ec8e0f51e0578595b"
+};
+
+const ADMIN_PASS="1234";
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+
+window.login=()=>{
+  if(pass.value!==ADMIN_PASS) return alert("รหัสผิดไอ้สัส");
+  panel.style.display="block";
+};
+
+onValue(ref(db,"rooms"), s=>{
+  rooms.innerHTML="";
+  s.forEach(r=>{
+    rooms.innerHTML+=`
+      <div class="room">
+        ${r.key}
+        <button onclick="del('${r.key}')">ลบ</button>
+      </div>`;
+  });
+});
+
+window.del=id=>remove(ref(db,"rooms/"+id));
+window.resetServer=()=>remove(ref(db,"rooms"));
+</script>
+
+</body>
+</html>
